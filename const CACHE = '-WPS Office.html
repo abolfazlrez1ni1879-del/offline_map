@@ -1,0 +1,21 @@
+﻿const CACHE = 'tiles-v1';
+const APP = 'app-v1';
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(APP).then(c => c.addAll([
+      './',
+      './index.html',
+      'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+      'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+    ]))
+  );
+});
+
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(hit => {
+      return hit || fetch(e.request).catch(() => new Response('', { status: 404 }));
+    })
+  );
+});
